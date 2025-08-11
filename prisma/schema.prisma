@@ -1,0 +1,67 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Building {
+  cpe         String   @id
+  lat         Float
+  lon         Float
+  totalArea   Int
+  name        String
+  fullAddress String
+  hourly      ConsumptionHourly[]
+}
+
+model SmartReading15m {
+  id         String   @id @default(cuid())
+  cpe        String
+  timestamp  DateTime
+  activeKwh  Float
+
+  @@index([cpe, timestamp])
+}
+
+model EnergyMixHourly {
+  hourTs               DateTime @id
+  renewable            Float
+  renewable_biomass    Float
+  renewable_hydro      Float
+  renewable_solar      Float
+  renewable_wind       Float
+  renewable_geothermal Float
+  renewable_otherrenewable Float
+  nonrenewable         Float
+  nonrenewable_coal    Float
+  nonrenewable_gas     Float
+  nonrenewable_nuclear Float
+  nonrenewable_oil     Float
+  hydropumpedstorage   Float
+  unknown              Float
+
+  @@index([hourTs])
+}
+
+model ConsumptionHourly {
+  id      String   @id @default(cuid())
+  cpe     String
+  hourTs  DateTime
+  kwh     Float
+  building Building @relation(fields: [cpe], references: [cpe])
+
+  @@index([cpe, hourTs])
+}
+
+model EnergySourceConsumption {
+  id      String   @id @default(cuid())
+  cpe     String
+  hourTs  DateTime
+  source  String
+  kwh     Float
+
+  @@index([cpe, hourTs, source])
+}
